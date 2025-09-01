@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}API Test – H2H Odds{% endblock %}
+
+{% block content %}
+  <h1>API Test – Head-to-Head Odds</h1>
+  
+  {% if error %}
+    <p style="color: red;">Error fetching odds: {{ error }}</p>
+  {% elif odds %}
+    <ul>
+      {% for event in odds %}
+        <li>
+          <strong>{{ event.home_team }} vs {{ event.away_team }}</strong><br>
+          Starts at: {{ event.commence_time }}<br>
+
+          {% for bookmaker in event.bookmakers %}
+            <p><strong>{{ bookmaker.title }}</strong></p>
+            <ul>
+              {% for market in bookmaker.markets %}
+                {% if market.key == "h2h" %}
+                  {% for outcome in market.outcomes %}
+                    <li>{{ outcome.name }}: {{ outcome.price }}</li>
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endfor %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No odds available.</p>
+  {% endif %}
+{% endblock %}

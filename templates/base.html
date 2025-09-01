@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Arbitrage Finder{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li><a href="{{ url_for('h2h_page') }}">H2H Arbitrage</a></li>
+                <li><a href="{{ url_for('totals_page') }}">Totals Arbitrage</a></li>
+                <li><a href="{{ url_for('api_test_h2h') }}">API Test H2H</a></li>
+                <li><a href="{{ url_for('api_test_totals') }}">API Test Totals</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Arbitrage Finder</p>
+    </footer>
+</body>
+</html>

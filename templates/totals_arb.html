@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Totals (Over/Under) Arbitrage Opportunities{% endblock %}
+
+{% block content %}
+  <h1>Totals (Over/Under) Arbitrage Bets</h1>
+
+  {% if error %}
+    <p style="color: red;">Error fetching odds: {{ error }}</p>
+  {% elif arbitrage %}
+    <h2>Arbitrage Opportunities:</h2>
+    <ul>
+      {% for bet in arbitrage %}
+        <li>
+          <strong>{{ bet.event }}</strong><br>
+          {% if bet.sport %}<em>Sport: {{ bet.sport }}</em><br>{% endif %}
+          {% if bet.time %}<em>Start Time: {{ bet.time }}</em><br>{% endif %}
+          {% if bet.market %}<em>Market: {{ bet.market }}</em><br>{% endif %}
+          {% if bet.point %}<em>Line: {{ bet.point }}</em><br>{% endif %}
+          <em>{{ bet.outcome_1 }}</em><br>
+          <em>{{ bet.outcome_2 }}</em><br>
+          <p>Profit Margin: {{ bet.profit_margin }}%</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No arbitrage opportunities found.</p>
+  {% endif %}
+{% endblock %}

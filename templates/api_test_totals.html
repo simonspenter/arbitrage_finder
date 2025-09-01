@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}API Test – Totals Odds{% endblock %}
+
+{% block content %}
+  <h1>API Test – Totals (Over/Under) Odds</h1>
+  
+  {% if error %}
+    <p style="color: red;">Error fetching odds: {{ error }}</p>
+  {% elif odds %}
+    <ul>
+      {% for event in odds %}
+        <li>
+          <strong>{{ event.home_team }} vs {{ event.away_team }}</strong><br>
+          Starts at: {{ event.commence_time }}<br>
+
+          {% for bookmaker in event.bookmakers %}
+            <p><strong>{{ bookmaker.title }}</strong></p>
+            <ul>
+              {% for market in bookmaker.markets %}
+                {% if market.key == "totals" %}
+                  <li>
+                    {% for outcome in market.outcomes %}
+                      {{ outcome.name }} {{ outcome.point }}: {{ outcome.price }}<br>
+                    {% endfor %}
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endfor %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No odds available.</p>
+  {% endif %}
+{% endblock %}

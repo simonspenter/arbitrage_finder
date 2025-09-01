@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to Arbitrage Finder{% endblock %}
+
+{% block content %}
+    <h1>Welcome to Arbitrage Finder</h1>
+    <p>This tool scans real-time odds from multiple bookmakers to find arbitrage betting opportunities.</p>
+
+    <!-- Sport selector -->
+    <form id="sportForm">
+        <label for="sport">Choose a sport:</label>
+        <select name="sport" id="sport">
+            <option value="mma_mixed_martial_arts">MMA</option>
+            <option value="tennis">Tennis</option>
+            <option value="baseball_mlb">MLB</option>
+            <option value="basketball">NBA</option>
+            <option value="soccer">Soccer</option>
+            <option value="americanfootball">NFL</option>
+            <option value="icehockey">NHL</option>
+        </select>
+        <button type="submit">Find Arbitrage</button>
+    </form>
+
+    <!-- Region selector -->
+    <form id="regionForm">
+        <label for="region">Choose bookmaker region:</label>
+        <select name="region" id="region">
+            <option value="eu">EU</option>
+            <option value="us">US</option>
+        </select>
+        <button type="button" onclick="setRegion()">Update region</button>
+    </form>
+
+    <!-- Arbitrage results -->
+    <div id="resultBox" style="margin-top: 20px;"></div>
+
+    <script>
+        // Sport form handler
+        document.getElementById("sportForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const sport = document.getElementById("sport").value;
+
+            // Save sport to session
+            fetch('/set-sport', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sport: sport })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error("Failed to update sport");
+                return fetch(`/get-arbitrage-count?sport=${sport}`);
+            })
+            .then(response => response.json())
+            .then(data => {
+                const box = document.getElementById("resultBox");
+                box.innerHTML = `
+                    <p><strong>Arbitrage opportunities for ${sport}:</strong></p>
+                    <ul>
+                        <li>H2H: ${data.h2h_count}</li>
+                        <li>Totals: ${data.totals_count}</li>
+                        <li>Total: ${data.total_count}</li>
+                    </ul>
+                `;
+            })
+            .catch(error => {
+                document.getElementById("resultBox").innerHTML = "<p style='color:red;'>Failed to fetch data.</p>";
+                console.error(error);
+            });
+        });
+
+        // Region setter
+        function setRegion() {
+            const region = document.getElementById("region").value;
+
+            fetch('/set-region', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ region: region })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error("Failed to update region");
+                console.log("Region updated:", region);
+            })
+            .catch(error => console.error(error));
+        }
+    </script>
+{% endblock %}
