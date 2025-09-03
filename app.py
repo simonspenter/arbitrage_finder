@@ -98,6 +98,36 @@ def get_arbitrage_count():
         "total_count": len(h2h_arbs) + len(totals_arbs)
     })
 
+# --- Helper to query usage headers (cheap endpoint) ---
+def fetch_api_usage():
+    """
+    Calls a lightweight endpoint and returns usage headers.
+    """
+    url = "https://api.the-odds-api.com/v4/sports/"
+    params = {"apiKey": API_KEY}
+    try:
+        r = requests.get(url, params=params, timeout=10)
+    except requests.RequestException as e:
+        return {"error": f"Network error: {e}"}
+
+    # If the key is invalid or quota exhausted, status may be 401/403/429
+    if r.status_code != 200:
+        try:
+            details = r.json()
+        except ValueError:
+            details = {"message": r.text[:200]}
+        return {
+            "error": f"API call failed (status {r.status_code})",
+            "details": details,
+            "requests_used": r.headers.get("x-requests-used"),
+            "requests_remaining": r.headers.get("x-requests-remaining"),
+        }
+
+    return {
+        "requests_used": r.headers.get("x-requests-used"),
+        "requests_remaining": r.headers.get("x-requests-remaining"),
+    }
+
 # -------------------------
 # Arbitrage logic
 # -------------------------
@@ -206,6 +236,10 @@ def api_test_totals():
 
     return render_template("api_test_totals.html", odds=odds_data, sport=sport, region=region)
 
+@app.route("/usage")
+def usage_page():
+    usage = fetch_api_usage()
+    return render_template("usage.html", usage=usage)
 
 # Session setters
 @app.route("/set-sport", methods=["POST"])

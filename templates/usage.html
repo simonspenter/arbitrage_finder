@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}API Usage{% endblock %}
+
+{% block content %}
+  <h1>API Usage</h1>
+
+  {% if usage.error %}
+    <p style="color:red;"><strong>Error:</strong> {{ usage.error }}</p>
+    {% if usage.details %}<pre>{{ usage.details }}</pre>{% endif %}
+    {% if usage.requests_used or usage.requests_remaining %}
+      <p><strong>Requests used:</strong> {{ usage.requests_used or "?" }}</p>
+      <p><strong>Requests remaining:</strong> {{ usage.requests_remaining or "?" }}</p>
+    {% endif %}
+  {% else %}
+    <div id="usageBox" class="results">
+      <p><strong>Requests used:</strong> {{ usage.requests_used or "?" }}</p>
+      <p><strong>Requests remaining:</strong> {{ usage.requests_remaining or "?" }}</p>
+    </div>
+
+    <!-- Optional: auto-refresh button -->
+    <button type="button" onclick="refreshUsage()">Refresh</button>
+
+    <script>
+      function refreshUsage() {
+        fetch('/api-usage')
+          .then(res => res.json())
+          .then(data => {
+            document.getElementById('usageBox').innerHTML = `
+              <p><strong>Requests used:</strong> ${data.requests_used ?? "?"}</p>
+              <p><strong>Requests remaining:</strong> ${data.requests_remaining ?? "?"}</p>
+              ${data.error ? `<p style='color:red;'>Error: ${data.error}</p>` : ""}
+            `;
+          })
+          .catch(err => console.error(err));
+      }
+    </script>
+  {% endif %}
+{% endblock %}
